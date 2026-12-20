@@ -9,18 +9,28 @@ KBD_DEVICE="asus::kbd_backlight"
 INPUT_DEVICE="/dev/input/event3"
 # Define RGB values for different colors
 # Format is: ? ? R G B ?
-DEFAULT_COLOR="0 0 0 220 255 1"  # Default white-ish (actually bluish-cyan)
+BLUE_DEFAULT_COLOR="0 0 255 255 255 1"  # Default blue-ish backlight
 RED_COLOR="0 0 255 0 0 1"      # Red for backspace
 YELLOW_COLOR="0 0 255 255 0 1" # Yellow for Ctrl+C
 GREEN_COLOR="0 0 0 255 0 1"    # Green for Ctrl+V
 ORANGE_COLOR="0 0 255 165 0 1" # Orange for Ctrl+Z
 PURPLE_COLOR="0 0 128 0 128 1"   # Purple for Tab
 WHITE_COLOR="0 0 255 255 255 1" # White for Ctrl+S
+
+get_default_color() {
+    local hour
+    hour=$(date +%H)
+    if (( hour >= 17 )); then
+        echo "$WHITE_COLOR"
+    else
+        echo "$BLUE_DEFAULT_COLOR"
+    fi
+}
 # --- End Configuration ---
 
 cleanup() {
     echo "Exiting listener. Resetting keyboard color."
-    echo "$DEFAULT_COLOR" | sudo -n /usr/bin/tee "/sys/class/leds/$KBD_DEVICE/kbd_rgb_mode" >/dev/null
+    echo "$(get_default_color)" | sudo -n /usr/bin/tee "/sys/class/leds/$KBD_DEVICE/kbd_rgb_mode" >/dev/null
     exit 0
 }
 
@@ -39,7 +49,7 @@ blink_light_blue() {
         brightnessctl -d "$KBD_DEVICE" s "$max_brightness"
         sleep 0.05
     done
-    echo "$DEFAULT_COLOR" | sudo -n /usr/bin/tee "/sys/class/leds/$KBD_DEVICE/kbd_rgb_mode" >/dev/null
+    echo "$(get_default_color)" | sudo -n /usr/bin/tee "/sys/class/leds/$KBD_DEVICE/kbd_rgb_mode" >/dev/null
     # Restore original brightness
     brightnessctl -d "$KBD_DEVICE" s "$current_brightness"
 }
@@ -48,46 +58,46 @@ blink_light_blue() {
 red_blink() {
     echo "$RED_COLOR" | sudo -n /usr/bin/tee "/sys/class/leds/$KBD_DEVICE/kbd_rgb_mode" >/dev/null
     sleep 0.1
-    echo "$DEFAULT_COLOR" | sudo -n /usr/bin/tee "/sys/class/leds/$KBD_DEVICE/kbd_rgb_mode" >/dev/null
+    echo "$(get_default_color)" | sudo -n /usr/bin/tee "/sys/class/leds/$KBD_DEVICE/kbd_rgb_mode" >/dev/null
 }
 
 # Function to blink the keyboard backlight yellow
 yellow_blink() {
     echo "$YELLOW_COLOR" | sudo -n /usr/bin/tee "/sys/class/leds/$KBD_DEVICE/kbd_rgb_mode" >/dev/null
     sleep 0.1
-    echo "$DEFAULT_COLOR" | sudo -n /usr/bin/tee "/sys/class/leds/$KBD_DEVICE/kbd_rgb_mode" >/dev/null
+    echo "$(get_default_color)" | sudo -n /usr/bin/tee "/sys/class/leds/$KBD_DEVICE/kbd_rgb_mode" >/dev/null
 }
 
 # Function to blink the keyboard backlight green
 green_blink() {
     echo "$GREEN_COLOR" | sudo -n /usr/bin/tee "/sys/class/leds/$KBD_DEVICE/kbd_rgb_mode" >/dev/null
     sleep 0.1
-    echo "$DEFAULT_COLOR" | sudo -n /usr/bin/tee "/sys/class/leds/$KBD_DEVICE/kbd_rgb_mode" >/dev/null
+    echo "$(get_default_color)" | sudo -n /usr/bin/tee "/sys/class/leds/$KBD_DEVICE/kbd_rgb_mode" >/dev/null
 }
 
 # Function to blink the keyboard backlight orange
 orange_blink() {
     echo "$ORANGE_COLOR" | sudo -n /usr/bin/tee "/sys/class/leds/$KBD_DEVICE/kbd_rgb_mode" >/dev/null
     sleep 0.1
-    echo "$DEFAULT_COLOR" | sudo -n /usr/bin/tee "/sys/class/leds/$KBD_DEVICE/kbd_rgb_mode" >/dev/null
+    echo "$(get_default_color)" | sudo -n /usr/bin/tee "/sys/class/leds/$KBD_DEVICE/kbd_rgb_mode" >/dev/null
 }
 
 # Function to blink the keyboard backlight purple
 purple_blink() {
     echo "$PURPLE_COLOR" | sudo -n /usr/bin/tee "/sys/class/leds/$KBD_DEVICE/kbd_rgb_mode" >/dev/null
     sleep 0.1
-    echo "$DEFAULT_COLOR" | sudo -n /usr/bin/tee "/sys/class/leds/$KBD_DEVICE/kbd_rgb_mode" >/dev/null
+    echo "$(get_default_color)" | sudo -n /usr/bin/tee "/sys/class/leds/$KBD_DEVICE/kbd_rgb_mode" >/dev/null
 }
 
 # Function to blink the keyboard backlight white
 white_blink() {
     echo "$WHITE_COLOR" | sudo -n /usr/bin/tee "/sys/class/leds/$KBD_DEVICE/kbd_rgb_mode" >/dev/null
     sleep 0.1
-    echo "$DEFAULT_COLOR" | sudo -n /usr/bin/tee "/sys/class/leds/$KBD_DEVICE/kbd_rgb_mode" >/dev/null
+    echo "$(get_default_color)" | sudo -n /usr/bin/tee "/sys/class/leds/$KBD_DEVICE/kbd_rgb_mode" >/dev/null
 }
 
 echo "Listening for key presses on $INPUT_DEVICE... Press Ctrl+C to stop."
-echo "$DEFAULT_COLOR" | sudo -n /usr/bin/tee "/sys/class/leds/$KBD_DEVICE/kbd_rgb_mode" >/dev/null
+echo "$(get_default_color)" | sudo -n /usr/bin/tee "/sys/class/leds/$KBD_DEVICE/kbd_rgb_mode" >/dev/null
 
 # Use evtest to listen for key press events.
 stdbuf -o0 evtest "$INPUT_DEVICE" |
